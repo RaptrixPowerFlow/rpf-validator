@@ -1,4 +1,4 @@
-"""Arrow type helpers for the vendored contract snapshot."""
+"""Arrow type helpers for the vendored contract snapshots."""
 
 from __future__ import annotations
 
@@ -118,15 +118,11 @@ def types_compatible(expected: dict[str, Any], actual: pa.DataType) -> bool:
     if kind == "timestamp":
         if not pa.types.is_timestamp(actual):
             return False
-        if actual.unit != spec_unit(expected["unit"]):
+        if actual.unit != expected["unit"]:
             return False
         return _tz_compatible(expected.get("tz"), actual.tz)
     primitive = _PRIMITIVE.get(kind)
     return primitive is not None and actual == primitive
-
-
-def spec_unit(unit: str) -> str:
-    return unit
 
 
 def match_variant(actual: pa.DataType, variant: dict[str, Any]) -> str | None:

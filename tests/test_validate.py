@@ -134,7 +134,8 @@ def test_converter_export_validation_mode_is_accepted(tmp_path):
     assert report.ok, report.to_text()
 
 
-def test_v0146_screening_fields_and_custom_preset(tmp_path):
+def test_v0147_screening_fields_and_custom_preset(tmp_path):
+    from datetime import datetime, timezone
     from tests.fixture_writer import build_screening_case
 
     good = tmp_path / "good.rpf"
@@ -150,7 +151,7 @@ def test_v0146_screening_fields_and_custom_preset(tmp_path):
                 "multi_sag_count": 2,
                 "multi_sag_window_s": 10.0,
                 "envelope_preset": "ercot_nogrr_282_2026",
-                "model_verified_unix": 1793491200,
+                "model_verified_utc": datetime(2026, 11, 1, tzinfo=timezone.utc),
                 "qualified_change_pending": False,
             },
             {
@@ -172,10 +173,10 @@ def test_v0146_screening_fields_and_custom_preset(tmp_path):
     assert "COMPUTATIONAL_LOAD_PROFILE_RANGE" in _codes(bad)
 
 
-def test_v0145_file_still_validates(tmp_path):
+def test_v0147_planning_file_validates(tmp_path):
     from tests.fixture_writer import build_planning
 
-    dest = tmp_path / "legacy.rpf"
+    dest = tmp_path / "planning.rpf"
     build_planning(dest, "c" * 64)
     report = validate(dest)
     assert report.ok, report.to_text()
@@ -186,3 +187,58 @@ def test_unprefixed_version_stamp_is_accepted(tmp_path):
     rewrite(GOLDENS / "planning_tiny.rpf", dest, unprefixed_version)
     report = validate(dest)
     assert report.ok, report.to_text()
+
+
+def test_check_compatibility_and_target_version_rejects_legacy_stamps(tmp_path):
+    from rpf_validator import check, check_compatibility
+    from tests.fixture_writer import build_screening_case
+
+    compat = check_compatibility(GOLDENS / "planning_tiny.rpf")
+    assert compat.declared_version == "v0.14.7"
+    assert compat.latest_version == "v0.14.7"
+    assert compat.compatible_versions == ["v0.14.7"]
+
+    # Unsupported legacy stamp fails VERSION_UNSUPPORTED even under explicit target_version.
+    legacy = tmp_path / "legacy_v0146.rpf"
+    rewrite(GOLDENS / "planning_tiny.rpf", legacy, bad_version)
+    against_target = validate(legacy, target_version="v0.14.7")
+    assert not against_target.ok
+    assert any(item.code == "VERSION_UNSUPPORTED" for item in against_target.errors)
+
+    screening = tmp_path / "screening.rpf"
+    build_screening_case(
+        screening,
+        "d" * 64,
+        [{"bus_id": 1, "it_pe_fraction": 0.5, "envelope_preset": "wecc_llb_2026"}],
+    )
+    raw_bytes = screening.read_bytes()
+    case_report = check(raw_bytes, include_compat=True)
+    assert case_report.ok
+    assert case_report.validation.validated_against == "v0.14.7"
+    assert case_report.health is not None
+    assert case_report.compatibility is not None
+    assert case_report.compatibility.compatible_versions == ["v0.14.7"]
+    assert "<html" in case_report.to_html(redact=True).lower()
+
+
+def test_dynamics_generator_warning_checks_gen_id(tmp_path):
+    def wrong_gen_id(schema, batch):
+        table_index = schema.get_field_index("dynamics_models")
+        struct = batch.column(table_index)
+        field_index = struct.type.get_field_index("gen_id")
+        values = struct.field(field_index).to_pylist()
+        values[0] = "99"
+        return replace_table_field(
+            schema,
+            batch,
+            "dynamics_models",
+            "gen_id",
+            pa.array(values, type=struct.field(field_index).type),
+        )
+
+    dest = tmp_path / "wrong_gen.rpf"
+    rewrite(GOLDENS / "planning_tiny.rpf", dest, wrong_gen_id)
+    report = validate(dest)
+    assert report.ok
+    assert any("gen_id=99" in item.message for item in report.warnings)
+

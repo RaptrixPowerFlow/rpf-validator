@@ -1,9 +1,10 @@
-"""Read an .rpf Arrow IPC file into logical tables."""
+"""Read an .rpf Arrow IPC file or in-memory buffer into logical tables."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import BinaryIO
 
 import pyarrow as pa
 
@@ -11,9 +12,11 @@ from rpf_validator.report import Finding
 
 ROW_COUNT = "INVALID_ROW_COUNT"
 
+RpfSource = str | Path | bytes | bytearray | memoryview | pa.Buffer | BinaryIO
+
 
 class RpfReadError(Exception):
-    """The path is not a readable Arrow IPC file with at least one root batch."""
+    """The source is not a readable Arrow IPC file with at least one root batch."""
 
 
 @dataclass
@@ -49,7 +52,9 @@ def _decode_metadata(schema: pa.Schema) -> dict[str, str]:
     return decoded
 
 
-def _parse_row_count(name: str, physical_rows: int, metadata: dict[str, str]) -> tuple[int | None, Finding | None]:
+def _parse_row_count(
+    name: str, physical_rows: int, metadata: dict[str, str]
+) -> tuple[int | None, Finding | None]:
     """Logical length is ``rpf.rows.<table>`` when that key parses.
 
     A missing key falls back to the struct length and is a warning.
@@ -72,22 +77,40 @@ def _parse_row_count(name: str, physical_rows: int, metadata: dict[str, str]) ->
     if value > physical_rows:
         return None, Finding(
             code=ROW_COUNT,
-            message=(
-                f"{key}={value} exceeds struct length {physical_rows}"
-            ),
+            message=f"{key}={value} exceeds struct length {physical_rows}",
         )
     return value, None
 
 
-def load(path: str | Path) -> LoadedFile:
-    path = Path(path)
+def _open_ipc(source: RpfSource, name: str | None) -> tuple[pa.ipc.RecordBatchFileReader, str]:
+    if isinstance(source, (str, Path)):
+        path = Path(source)
+        label = name or str(path)
+        try:
+            return pa.ipc.open_file(path), label
+        except (OSError, pa.ArrowInvalid, pa.ArrowException) as exc:
+            raise RpfReadError(f"cannot read Arrow IPC file {label}: {exc}") from exc
+
+    label = name or getattr(source, "name", None) or "<memory>"
+    if isinstance(source, (bytes, bytearray, memoryview)):
+        buf: pa.Buffer | BinaryIO = pa.BufferReader(source)
+    elif isinstance(source, pa.Buffer):
+        buf = pa.BufferReader(source)
+    else:
+        buf = source
     try:
-        reader = pa.ipc.open_file(path)
-    except (OSError, pa.ArrowInvalid, pa.ArrowException) as exc:
-        raise RpfReadError(f"cannot read Arrow IPC file {path}: {exc}") from exc
+        return pa.ipc.open_file(buf), str(label)
+    except (OSError, TypeError, ValueError, pa.ArrowInvalid, pa.ArrowException) as exc:
+        raise RpfReadError(f"cannot read Arrow IPC source {label}: {exc}") from exc
+
+
+def load(source: RpfSource, *, name: str | None = None) -> LoadedFile:
+    """Load an ``.rpf`` file path, bytes buffer, Arrow buffer, or binary stream."""
+
+    reader, label = _open_ipc(source, name)
 
     if reader.num_record_batches == 0:
-        raise RpfReadError(f"{path} contains zero root record batches")
+        raise RpfReadError(f"{label} contains zero root record batches")
 
     schema = reader.schema
     metadata = _decode_metadata(schema)
@@ -96,34 +119,36 @@ def load(path: str | Path) -> LoadedFile:
     for batch_index in range(reader.num_record_batches):
         batch = reader.get_batch(batch_index)
         seen: set[str] = set()
-        for index, name in enumerate(schema.names):
-            if name in seen:
+        for index, col_name in enumerate(schema.names):
+            if col_name in seen:
                 continue
-            seen.add(name)
-            if name not in columns:
-                root_names.append(name)
-                columns[name] = []
-            columns[name].append(batch.column(index))
+            seen.add(col_name)
+            if col_name not in columns:
+                root_names.append(col_name)
+                columns[col_name] = []
+            columns[col_name].append(batch.column(index))
 
     tables: dict[str, LogicalTable] = {}
     findings: list[Finding] = []
-    for name in root_names:
-        pieces = columns[name]
+    for table_name in root_names:
+        pieces = columns[table_name]
         try:
             combined = pieces[0] if len(pieces) == 1 else pa.concat_arrays(pieces)
         except pa.ArrowException as exc:
-            raise RpfReadError(f"cannot combine root column {name!r} in {path}: {exc}") from exc
+            raise RpfReadError(
+                f"cannot combine root column {table_name!r} in {label}: {exc}"
+            ) from exc
         if isinstance(combined, pa.ChunkedArray):
             combined = combined.combine_chunks()
         physical = len(combined)
         is_struct = pa.types.is_struct(combined.type)
         if not is_struct:
-            tables[name] = LogicalTable(name, False, physical, None, None)
+            tables[table_name] = LogicalTable(table_name, False, physical, None, None)
             continue
-        logical, finding = _parse_row_count(name, physical, metadata)
+        logical, finding = _parse_row_count(table_name, physical, metadata)
         if finding is not None:
             findings.append(finding)
         array = combined.slice(0, logical) if logical is not None else None
-        tables[name] = LogicalTable(name, True, physical, logical, array)
+        tables[table_name] = LogicalTable(table_name, True, physical, logical, array)
 
-    return LoadedFile(str(path), metadata, root_names, tables, findings)
+    return LoadedFile(label, metadata, root_names, tables, findings)

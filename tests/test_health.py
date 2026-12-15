@@ -125,3 +125,42 @@ def test_health_cli_json_reports_island_count():
     payload = json.loads(result.stdout)
     assert payload["topology"]["islands"] == 1
     assert payload["conforms"] is True
+    assert payload["report_format_version"] == 1
+
+
+def test_solved_balance_note_reflects_file_version(tmp_path):
+    dest = tmp_path / "solved_0146.rpf"
+    write_case(
+        dest,
+        {
+            "buses": [_bus(1, "Slack", "Slack"), _bus(2, "Load", "PQ")],
+            "metadata": [
+                _metadata_row(
+                    case_mode="solved_snapshot",
+                    presence="actual_solved",
+                    validation_mode="solved_ready",
+                    fingerprint="4" * 64,
+                    study_name="solved_0146",
+                    planning=False,
+                    version="v0.14.7",
+                )
+            ],
+            "buses_solved": [
+                {"bus_id": 1, "v_mag_pu": 1.0, "v_ang_deg": 0.0},
+                {"bus_id": 2, "v_mag_pu": 1.0, "v_ang_deg": 0.0},
+            ],
+            "generators_solved": [
+                {"bus_id": 1, "id": "1", "p_mw": 10.0, "q_mvar": 0.0, "status": True},
+            ],
+        },
+        case_mode="solved_snapshot",
+        solved_state_presence="actual_solved",
+        validation_mode="solved_ready",
+        fingerprint="4" * 64,
+        version="v0.14.7",
+    )
+    report = health_report(dest)
+    assert report.conforms
+    assert report.version == "v0.14.7"
+    assert "v0.14.7" in report.solved["balance"]
+

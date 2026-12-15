@@ -79,7 +79,7 @@ def write_case(
     fingerprint: str,
     extra_metadata: dict[str, str] | None = None,
     contract: dict[str, Any] | None = None,
-    version: str = "v0.14.5",
+    version: str = "v0.14.7",
 ) -> dict[str, int]:
     contract = contract if contract is not None else contract_for_stamp(version)
     if contract is None:
@@ -97,7 +97,6 @@ def write_case(
         "rpf.solved_state_presence": solved_state_presence,
         "rpf.validation_mode": validation_mode,
         "rpf.case_fingerprint": fingerprint,
-        "raptrix.features.dc_converters": "true",
     }
     for name, count in counts.items():
         metadata[f"rpf.rows.{name}"] = str(count)
@@ -204,13 +203,14 @@ def _metadata_row(
     fingerprint: str,
     study_name: str,
     planning: bool,
+    version: str = "v0.14.7",
 ) -> dict[str, Any]:
     return {
         "base_mva": 100.0,
         "frequency_hz": 60.0,
         "study_name": study_name,
         "timestamp_utc": _EPOCH,
-        "raptrix_version": "v0.14.5",
+        "raptrix_version": version,
         "is_planning_case": planning,
         "source_case_id": study_name,
         "snapshot_timestamp_utc": _EPOCH,
@@ -281,7 +281,7 @@ def build_screening_case(
     fingerprint: str,
     profiles: list[dict[str, Any]],
     *,
-    version: str = "v0.14.6",
+    version: str = "v0.14.7",
 ) -> dict[str, int]:
     """Planning case plus computational_load_profiles rows."""
 
@@ -294,6 +294,7 @@ def build_screening_case(
             fingerprint=fingerprint,
             study_name="screening_tiny",
             planning=True,
+            version=version,
         )
     ]
     tables["computational_load_profiles"] = profiles

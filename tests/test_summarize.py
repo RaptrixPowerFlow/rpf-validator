@@ -12,7 +12,7 @@ def test_planning_summary_line_and_counts():
     summary = summarize(GOLDENS / "planning_tiny.rpf")
     spec = MANIFEST["files"]["planning_tiny.rpf"]
     assert summary.case_mode == "flat_start_planning"
-    assert summary.version == "v0.14.5"
+    assert summary.version == "v0.14.7"
     assert summary.fingerprint == spec["fingerprint"]
     assert summary.summary.startswith("flat_start_planning, 4 buses, 3 branches, 2 generators")
     assert "contingency" not in summary.summary
@@ -22,7 +22,7 @@ def test_planning_summary_line_and_counts():
     assert counts["branches"] == 3
     assert counts["generators"] == 2
     assert counts["contingencies"] == 0
-    assert summary.feature_flags["raptrix.features.dc_converters"] == "true"
+    assert "raptrix.features.dc_converters" not in summary.feature_flags
 
 
 def test_solved_golden_reports_the_solution():

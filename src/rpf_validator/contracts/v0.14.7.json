@@ -1,7 +1,5 @@
 {
-  "aliases": {
-    "dynamics": "dynamics_models"
-  },
+  "aliases": {},
   "bus_reference_columns": {
     "branches": [
       "from_bus_id",
@@ -41,7 +39,8 @@
     "owners",
     "contingencies",
     "interfaces",
-    "dynamics_models"
+    "dynamics_models",
+    "dc_converters"
   ],
   "case_modes": [
     "flat_start_planning",
@@ -80,11 +79,20 @@
     "raptrix.features.contingency_island_analysis": [
       "contingency_island_analysis"
     ],
+    "raptrix.features.contingency_outcomes": [
+      "contingency_outcomes"
+    ],
     "raptrix.features.contingency_sequences": [
       "contingency_sequences"
     ],
+    "raptrix.features.facility_memberships": [
+      "facility_memberships"
+    ],
     "raptrix.features.facts": [
       "facts_devices"
+    ],
+    "raptrix.features.model_upgrade_audit": [
+      "model_upgrade_audit"
     ],
     "raptrix.features.node_breaker": [
       "node_breaker_detail",
@@ -96,14 +104,27 @@
     ],
     "raptrix.features.remedial_action_schemes": [
       "remedial_action_schemes"
+    ],
+    "raptrix.features.sal_provenance": [
+      "sal_provenance"
     ]
   },
+  "known_envelope_presets": [
+    "nerc_prc_029_2026",
+    "pjm_att_d2_2026",
+    "ercot_nogrr_282_2026",
+    "wecc_llb_2026"
+  ],
   "optional_tables": [
     "contingency_island_analysis",
     "contingency_sequences",
     "computational_load_profiles",
     "facts_devices",
     "scenario_context",
+    "facility_memberships",
+    "contingency_outcomes",
+    "sal_provenance",
+    "model_upgrade_audit",
     "protection_contingencies",
     "topology_changes",
     "remedial_action_schemes",
@@ -146,8 +167,8 @@
     "dynamics_models",
     "dc_converters"
   ],
-  "schema_version": "v0.14.6",
-  "snapshot": "v0.14.6",
+  "schema_version": "v0.14.7",
+  "snapshot": "v0.14.7",
   "solved_state_presence": [
     "actual_solved",
     "not_available",
@@ -159,11 +180,11 @@
     "generators_solved",
     "switched_shunts_solved"
   ],
-  "source_commit": "308fcc2",
+  "source_commit": "local-v0.14.7",
   "source_repo": "https://github.com/RaptrixPowerFlow/raptrix-cim-rs",
   "supported_versions": [
-    "v0.14.6",
-    "0.14.6"
+    "v0.14.7",
+    "0.14.7"
   ],
   "tables": {
     "areas": [
@@ -311,7 +332,7 @@
             "nullable": true,
             "type": {
               "key": {
-                "kind": "uint32"
+                "kind": "int32"
               },
               "kind": "dictionary",
               "value": {
@@ -334,96 +355,6 @@
             }
           },
           {
-            "name": "device_type",
-            "nullable": true,
-            "type": {
-              "key": {
-                "kind": "int32"
-              },
-              "kind": "dictionary",
-              "value": {
-                "kind": "utf8"
-              }
-            }
-          },
-          {
-            "name": "control_mode",
-            "nullable": true,
-            "type": {
-              "key": {
-                "kind": "int32"
-              },
-              "kind": "dictionary",
-              "value": {
-                "kind": "utf8"
-              }
-            }
-          },
-          {
-            "name": "control_target_flow_mw",
-            "nullable": true,
-            "type": {
-              "kind": "float64"
-            }
-          },
-          {
-            "name": "x_min_pu",
-            "nullable": true,
-            "type": {
-              "kind": "float64"
-            }
-          },
-          {
-            "name": "x_max_pu",
-            "nullable": true,
-            "type": {
-              "kind": "float64"
-            }
-          },
-          {
-            "name": "injected_voltage_mag_pu",
-            "nullable": true,
-            "type": {
-              "kind": "float64"
-            }
-          },
-          {
-            "name": "injected_voltage_angle_deg",
-            "nullable": true,
-            "type": {
-              "kind": "float64"
-            }
-          },
-          {
-            "name": "facts_params",
-            "nullable": true,
-            "type": {
-              "entries": {
-                "fields": [
-                  {
-                    "name": "key",
-                    "nullable": false,
-                    "type": {
-                      "kind": "utf8"
-                    }
-                  },
-                  {
-                    "name": "value",
-                    "nullable": false,
-                    "type": {
-                      "kind": "float64"
-                    }
-                  }
-                ],
-                "kind": "struct"
-              },
-              "entry_name": "entries",
-              "entry_nullable": false,
-              "keys_sorted": false,
-              "kind": "map"
-            }
-          },
-          {
             "name": "parent_line_id",
             "nullable": true,
             "type": {
@@ -442,34 +373,6 @@
             "nullable": true,
             "type": {
               "kind": "utf8"
-            }
-          },
-          {
-            "name": "is_secured",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
-            }
-          },
-          {
-            "name": "is_bes",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
-            }
-          },
-          {
-            "name": "is_bps",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
-            }
-          },
-          {
-            "name": "is_bptf",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
             }
           },
           {
@@ -917,10 +820,9 @@
                     }
                   }
                 ],
-                "kind": "struct"
+                "name": "entries",
+                "nullable": false
               },
-              "entry_name": "entries",
-              "entry_nullable": false,
               "keys_sorted": false,
               "kind": "map"
             }
@@ -946,10 +848,9 @@
                     }
                   }
                 ],
-                "kind": "struct"
+                "name": "entries",
+                "nullable": false
               },
-              "entry_name": "entries",
-              "entry_nullable": false,
               "keys_sorted": false,
               "kind": "map"
             }
@@ -996,10 +897,9 @@
                     }
                   }
                 ],
-                "kind": "struct"
+                "name": "entries",
+                "nullable": false
               },
-              "entry_name": "entries",
-              "entry_nullable": false,
               "keys_sorted": false,
               "kind": "map"
             }
@@ -1106,10 +1006,9 @@
                     }
                   }
                 ],
-                "kind": "struct"
+                "name": "entries",
+                "nullable": false
               },
-              "entry_name": "entries",
-              "entry_nullable": false,
               "keys_sorted": false,
               "kind": "map"
             }
@@ -1135,10 +1034,9 @@
                     }
                   }
                 ],
-                "kind": "struct"
+                "name": "entries",
+                "nullable": false
               },
-              "entry_name": "entries",
-              "entry_nullable": false,
               "keys_sorted": false,
               "kind": "map"
             }
@@ -1595,10 +1493,12 @@
             }
           },
           {
-            "name": "model_verified_unix",
+            "name": "model_verified_utc",
             "nullable": true,
             "type": {
-              "kind": "int64"
+              "kind": "timestamp",
+              "tz": "UTC",
+              "unit": "us"
             }
           },
           {
@@ -1819,48 +1719,6 @@
             }
           },
           {
-            "name": "risk_score",
-            "nullable": true,
-            "type": {
-              "kind": "float64"
-            }
-          },
-          {
-            "name": "cleared_by_reserves",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
-            }
-          },
-          {
-            "name": "voltage_collapse_flag",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
-            }
-          },
-          {
-            "name": "recovery_possible",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
-            }
-          },
-          {
-            "name": "recovery_time_min",
-            "nullable": true,
-            "type": {
-              "kind": "float64"
-            }
-          },
-          {
-            "name": "greedy_reserve_summary",
-            "nullable": true,
-            "type": {
-              "kind": "utf8"
-            }
-          },
-          {
             "name": "tpl_category",
             "nullable": true,
             "type": {
@@ -1969,6 +1827,67 @@
           },
           {
             "name": "params_snapshot_json",
+            "nullable": true,
+            "type": {
+              "kind": "utf8"
+            }
+          }
+        ]
+      }
+    ],
+    "contingency_outcomes": [
+      {
+        "fields": [
+          {
+            "name": "contingency_id",
+            "nullable": false,
+            "type": {
+              "key": {
+                "kind": "int32"
+              },
+              "kind": "dictionary",
+              "value": {
+                "kind": "utf8"
+              }
+            }
+          },
+          {
+            "name": "risk_score",
+            "nullable": true,
+            "type": {
+              "kind": "float64"
+            }
+          },
+          {
+            "name": "cleared_by_reserves",
+            "nullable": true,
+            "type": {
+              "kind": "bool"
+            }
+          },
+          {
+            "name": "voltage_collapse_flag",
+            "nullable": true,
+            "type": {
+              "kind": "bool"
+            }
+          },
+          {
+            "name": "recovery_possible",
+            "nullable": true,
+            "type": {
+              "kind": "bool"
+            }
+          },
+          {
+            "name": "recovery_time_min",
+            "nullable": true,
+            "type": {
+              "kind": "float64"
+            }
+          },
+          {
+            "name": "greedy_reserve_summary",
             "nullable": true,
             "type": {
               "kind": "utf8"
@@ -2324,87 +2243,6 @@
             }
           }
         ]
-      },
-      {
-        "fields": [
-          {
-            "name": "dc_line_id",
-            "nullable": true,
-            "type": {
-              "kind": "int32"
-            }
-          },
-          {
-            "name": "from_bus_id",
-            "nullable": true,
-            "type": {
-              "kind": "int32"
-            }
-          },
-          {
-            "name": "to_bus_id",
-            "nullable": true,
-            "type": {
-              "kind": "int32"
-            }
-          },
-          {
-            "name": "status",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
-            }
-          },
-          {
-            "name": "is_vsc",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
-            }
-          },
-          {
-            "name": "control_mode",
-            "nullable": true,
-            "type": {
-              "kind": "utf8"
-            }
-          },
-          {
-            "name": "name",
-            "nullable": true,
-            "type": {
-              "kind": "utf8"
-            }
-          },
-          {
-            "name": "p_setpoint_mw",
-            "nullable": true,
-            "type": {
-              "kind": "float64"
-            }
-          },
-          {
-            "name": "p_min_mw",
-            "nullable": true,
-            "type": {
-              "kind": "float64"
-            }
-          },
-          {
-            "name": "p_max_mw",
-            "nullable": true,
-            "type": {
-              "kind": "float64"
-            }
-          },
-          {
-            "name": "loss_factor",
-            "nullable": true,
-            "type": {
-              "kind": "float64"
-            }
-          }
-        ]
       }
     ],
     "diagram_objects": [
@@ -2496,7 +2334,7 @@
         ]
       }
     ],
-    "dynamics": [
+    "dynamics_models": [
       {
         "fields": [
           {
@@ -2553,10 +2391,9 @@
                     }
                   }
                 ],
-                "kind": "struct"
+                "name": "entries",
+                "nullable": false
               },
-              "entry_name": "entries",
-              "entry_nullable": false,
               "keys_sorted": false,
               "kind": "map"
             }
@@ -2652,18 +2489,11 @@
         ]
       }
     ],
-    "dynamics_models": [
+    "facility_memberships": [
       {
         "fields": [
           {
-            "name": "bus_id",
-            "nullable": false,
-            "type": {
-              "kind": "int32"
-            }
-          },
-          {
-            "name": "gen_id",
+            "name": "equipment_kind",
             "nullable": false,
             "type": {
               "key": {
@@ -2676,133 +2506,57 @@
             }
           },
           {
-            "name": "model_type",
+            "name": "equipment_id",
             "nullable": false,
             "type": {
-              "key": {
-                "kind": "int32"
-              },
-              "kind": "dictionary",
-              "value": {
+              "kind": "utf8"
+            }
+          },
+          {
+            "name": "mrid",
+            "nullable": true,
+            "type": {
+              "kind": "utf8"
+            }
+          },
+          {
+            "name": "is_secured",
+            "nullable": true,
+            "type": {
+              "kind": "bool"
+            }
+          },
+          {
+            "name": "is_bes",
+            "nullable": true,
+            "type": {
+              "kind": "bool"
+            }
+          },
+          {
+            "name": "is_bps",
+            "nullable": true,
+            "type": {
+              "kind": "bool"
+            }
+          },
+          {
+            "name": "is_bptf",
+            "nullable": true,
+            "type": {
+              "kind": "bool"
+            }
+          },
+          {
+            "name": "tags",
+            "nullable": true,
+            "type": {
+              "item": {
                 "kind": "utf8"
-              }
-            }
-          },
-          {
-            "name": "params",
-            "nullable": false,
-            "type": {
-              "entries": {
-                "fields": [
-                  {
-                    "name": "key",
-                    "nullable": false,
-                    "type": {
-                      "kind": "utf8"
-                    }
-                  },
-                  {
-                    "name": "value",
-                    "nullable": false,
-                    "type": {
-                      "kind": "float64"
-                    }
-                  }
-                ],
-                "kind": "struct"
               },
-              "entry_name": "entries",
-              "entry_nullable": false,
-              "keys_sorted": false,
-              "kind": "map"
-            }
-          },
-          {
-            "name": "perc1_params",
-            "nullable": true,
-            "type": {
-              "fields": [
-                {
-                  "name": "perc1_voltage_ride_through_pu",
-                  "nullable": true,
-                  "type": {
-                    "kind": "float64"
-                  }
-                },
-                {
-                  "name": "perc1_frequency_ride_through_hz",
-                  "nullable": true,
-                  "type": {
-                    "kind": "float64"
-                  }
-                },
-                {
-                  "name": "perc1_reactive_power_ceiling_pu",
-                  "nullable": true,
-                  "type": {
-                    "kind": "float64"
-                  }
-                },
-                {
-                  "name": "perc1_active_power_recovery_rate_pu_per_s",
-                  "nullable": true,
-                  "type": {
-                    "kind": "float64"
-                  }
-                },
-                {
-                  "name": "perc1_voltage_support_time_sec",
-                  "nullable": true,
-                  "type": {
-                    "kind": "float64"
-                  }
-                },
-                {
-                  "name": "perc1_frequency_support_time_sec",
-                  "nullable": true,
-                  "type": {
-                    "kind": "float64"
-                  }
-                }
-              ],
-              "kind": "struct"
-            }
-          },
-          {
-            "name": "classical_params",
-            "nullable": true,
-            "type": {
-              "fields": [
-                {
-                  "name": "H",
-                  "nullable": true,
-                  "type": {
-                    "kind": "float64"
-                  }
-                },
-                {
-                  "name": "D",
-                  "nullable": true,
-                  "type": {
-                    "kind": "float64"
-                  }
-                },
-                {
-                  "name": "xd_prime",
-                  "nullable": true,
-                  "type": {
-                    "kind": "float64"
-                  }
-                },
-                {
-                  "name": "mbase_mva",
-                  "nullable": true,
-                  "type": {
-                    "kind": "float64"
-                  }
-                }
-              ],
-              "kind": "struct"
+              "item_name": "item",
+              "item_nullable": false,
+              "kind": "list"
             }
           }
         ]
@@ -2954,10 +2708,9 @@
                     }
                   }
                 ],
-                "kind": "struct"
+                "name": "entries",
+                "nullable": false
               },
-              "entry_name": "entries",
-              "entry_nullable": false,
               "keys_sorted": false,
               "kind": "map"
             }
@@ -3339,10 +3092,9 @@
                     }
                   }
                 ],
-                "kind": "struct"
+                "name": "entries",
+                "nullable": false
               },
-              "entry_name": "entries",
-              "entry_nullable": false,
               "keys_sorted": false,
               "kind": "map"
             }
@@ -3440,51 +3192,6 @@
               "value": {
                 "kind": "utf8"
               }
-            }
-          }
-        ]
-      },
-      {
-        "fields": [
-          {
-            "name": "bus_id",
-            "nullable": false,
-            "type": {
-              "kind": "int32"
-            }
-          },
-          {
-            "name": "id",
-            "nullable": false,
-            "type": {
-              "key": {
-                "kind": "int32"
-              },
-              "kind": "dictionary",
-              "value": {
-                "kind": "utf8"
-              }
-            }
-          },
-          {
-            "name": "p_mw",
-            "nullable": true,
-            "type": {
-              "kind": "float64"
-            }
-          },
-          {
-            "name": "q_mvar",
-            "nullable": true,
-            "type": {
-              "kind": "float64"
-            }
-          },
-          {
-            "name": "status",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
             }
           }
         ]
@@ -3612,7 +3319,7 @@
             "nullable": true,
             "type": {
               "key": {
-                "kind": "uint32"
+                "kind": "int32"
               },
               "kind": "dictionary",
               "value": {
@@ -3779,10 +3486,9 @@
                     }
                   }
                 ],
-                "kind": "struct"
+                "name": "entries",
+                "nullable": false
               },
-              "entry_name": "entries",
-              "entry_nullable": false,
               "keys_sorted": false,
               "kind": "map"
             }
@@ -3929,20 +3635,6 @@
             }
           },
           {
-            "name": "hour_ahead_uncertainty_band",
-            "nullable": true,
-            "type": {
-              "kind": "float64"
-            }
-          },
-          {
-            "name": "commitment_source",
-            "nullable": true,
-            "type": {
-              "kind": "utf8"
-            }
-          },
-          {
             "name": "solver_q_limit_infeasible_count",
             "nullable": true,
             "type": {
@@ -3954,13 +3646,6 @@
             "nullable": true,
             "type": {
               "kind": "int32"
-            }
-          },
-          {
-            "name": "real_time_discovery",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
             }
           },
           {
@@ -3982,77 +3667,104 @@
             "type": {
               "kind": "bool"
             }
-          },
+          }
+        ]
+      }
+    ],
+    "model_upgrade_audit": [
+      {
+        "fields": [
           {
-            "name": "baseline_source_case_id",
-            "nullable": true,
-            "type": {
-              "kind": "utf8"
-            }
-          },
-          {
-            "name": "original_model_version",
-            "nullable": true,
-            "type": {
-              "kind": "utf8"
-            }
-          },
-          {
-            "name": "target_baseline_version",
-            "nullable": true,
-            "type": {
-              "kind": "utf8"
-            }
-          },
-          {
-            "name": "is_sal_enhanced",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
-            }
-          },
-          {
-            "name": "sal_enhancement_timestamp",
-            "nullable": true,
-            "type": {
-              "kind": "timestamp",
-              "tz": "UTC",
-              "unit": "us"
-            }
-          },
-          {
-            "name": "cim_model_version_used",
-            "nullable": true,
-            "type": {
-              "kind": "utf8"
-            }
-          },
-          {
-            "name": "planning_ready",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
-            }
-          },
-          {
-            "name": "upgrade_summary",
-            "nullable": true,
-            "type": {
-              "kind": "utf8"
-            }
-          },
-          {
-            "name": "convergence_time_ms",
-            "nullable": true,
-            "type": {
-              "kind": "float64"
-            }
-          },
-          {
-            "name": "convergence_iterations",
-            "nullable": true,
+            "name": "topology_change_id",
+            "nullable": false,
             "type": {
               "kind": "int32"
+            }
+          },
+          {
+            "name": "change_type",
+            "nullable": false,
+            "type": {
+              "key": {
+                "kind": "int32"
+              },
+              "kind": "dictionary",
+              "value": {
+                "kind": "utf8"
+              }
+            }
+          },
+          {
+            "name": "affected_bus_ids",
+            "nullable": false,
+            "type": {
+              "item": {
+                "kind": "int32"
+              },
+              "item_name": "item",
+              "item_nullable": false,
+              "kind": "list"
+            }
+          },
+          {
+            "name": "summary",
+            "nullable": true,
+            "type": {
+              "kind": "utf8"
+            }
+          },
+          {
+            "name": "params",
+            "nullable": true,
+            "type": {
+              "entries": {
+                "fields": [
+                  {
+                    "name": "key",
+                    "nullable": false,
+                    "type": {
+                      "kind": "utf8"
+                    }
+                  },
+                  {
+                    "name": "value",
+                    "nullable": false,
+                    "type": {
+                      "kind": "float64"
+                    }
+                  }
+                ],
+                "name": "entries",
+                "nullable": false
+              },
+              "keys_sorted": false,
+              "kind": "map"
+            }
+          },
+          {
+            "name": "change_source",
+            "nullable": true,
+            "type": {
+              "key": {
+                "kind": "int32"
+              },
+              "kind": "dictionary",
+              "value": {
+                "kind": "utf8"
+              }
+            }
+          },
+          {
+            "name": "applied_phase",
+            "nullable": true,
+            "type": {
+              "key": {
+                "kind": "int32"
+              },
+              "kind": "dictionary",
+              "value": {
+                "kind": "utf8"
+              }
             }
           }
         ]
@@ -4139,94 +3851,6 @@
           {
             "name": "status",
             "nullable": false,
-            "type": {
-              "kind": "bool"
-            }
-          },
-          {
-            "name": "name",
-            "nullable": true,
-            "type": {
-              "kind": "utf8"
-            }
-          },
-          {
-            "name": "is_secured",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
-            }
-          },
-          {
-            "name": "is_bes",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
-            }
-          },
-          {
-            "name": "is_bps",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
-            }
-          },
-          {
-            "name": "is_bptf",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
-            }
-          }
-        ]
-      },
-      {
-        "fields": [
-          {
-            "name": "line_id",
-            "nullable": true,
-            "type": {
-              "kind": "int32"
-            }
-          },
-          {
-            "name": "parent_line_id",
-            "nullable": true,
-            "type": {
-              "kind": "int32"
-            }
-          },
-          {
-            "name": "section_index",
-            "nullable": true,
-            "type": {
-              "kind": "int32"
-            }
-          },
-          {
-            "name": "section_branch_id",
-            "nullable": true,
-            "type": {
-              "kind": "int32"
-            }
-          },
-          {
-            "name": "from_bus_id",
-            "nullable": true,
-            "type": {
-              "kind": "int32"
-            }
-          },
-          {
-            "name": "to_bus_id",
-            "nullable": true,
-            "type": {
-              "kind": "int32"
-            }
-          },
-          {
-            "name": "status",
-            "nullable": true,
             "type": {
               "kind": "bool"
             }
@@ -4386,10 +4010,9 @@
                     }
                   }
                 ],
-                "kind": "struct"
+                "name": "entries",
+                "nullable": false
               },
-              "entry_name": "entries",
-              "entry_nullable": false,
               "keys_sorted": false,
               "kind": "map"
             }
@@ -4686,10 +4309,9 @@
                     }
                   }
                 ],
-                "kind": "struct"
+                "name": "entries",
+                "nullable": false
               },
-              "entry_name": "entries",
-              "entry_nullable": false,
               "keys_sorted": false,
               "kind": "map"
             }
@@ -5299,10 +4921,9 @@
                                     }
                                   }
                                 ],
-                                "kind": "struct"
+                                "name": "entries",
+                                "nullable": false
                               },
-                              "entry_name": "entries",
-                              "entry_nullable": false,
                               "keys_sorted": false,
                               "kind": "map"
                             }
@@ -5456,10 +5077,9 @@
                             }
                           }
                         ],
-                        "kind": "struct"
+                        "name": "entries",
+                        "nullable": false
                       },
-                      "entry_name": "entries",
-                      "entry_nullable": false,
                       "keys_sorted": false,
                       "kind": "map"
                     }
@@ -5525,12 +5145,89 @@
                     }
                   }
                 ],
-                "kind": "struct"
+                "name": "entries",
+                "nullable": false
               },
-              "entry_name": "entries",
-              "entry_nullable": false,
               "keys_sorted": false,
               "kind": "map"
+            }
+          }
+        ]
+      }
+    ],
+    "sal_provenance": [
+      {
+        "fields": [
+          {
+            "name": "baseline_source_case_id",
+            "nullable": true,
+            "type": {
+              "kind": "utf8"
+            }
+          },
+          {
+            "name": "original_model_version",
+            "nullable": true,
+            "type": {
+              "kind": "utf8"
+            }
+          },
+          {
+            "name": "target_baseline_version",
+            "nullable": true,
+            "type": {
+              "kind": "utf8"
+            }
+          },
+          {
+            "name": "is_sal_enhanced",
+            "nullable": true,
+            "type": {
+              "kind": "bool"
+            }
+          },
+          {
+            "name": "sal_enhancement_timestamp",
+            "nullable": true,
+            "type": {
+              "kind": "timestamp",
+              "tz": "UTC",
+              "unit": "us"
+            }
+          },
+          {
+            "name": "cim_model_version_used",
+            "nullable": true,
+            "type": {
+              "kind": "utf8"
+            }
+          },
+          {
+            "name": "planning_ready",
+            "nullable": true,
+            "type": {
+              "kind": "bool"
+            }
+          },
+          {
+            "name": "upgrade_summary",
+            "nullable": true,
+            "type": {
+              "kind": "utf8"
+            }
+          },
+          {
+            "name": "convergence_time_ms",
+            "nullable": true,
+            "type": {
+              "kind": "float64"
+            }
+          },
+          {
+            "name": "convergence_iterations",
+            "nullable": true,
+            "type": {
+              "kind": "int32"
             }
           }
         ]
@@ -5660,12 +5357,32 @@
                     }
                   }
                 ],
-                "kind": "struct"
+                "name": "entries",
+                "nullable": false
               },
-              "entry_name": "entries",
-              "entry_nullable": false,
               "keys_sorted": false,
               "kind": "map"
+            }
+          },
+          {
+            "name": "hour_ahead_uncertainty_band",
+            "nullable": true,
+            "type": {
+              "kind": "float64"
+            }
+          },
+          {
+            "name": "commitment_source",
+            "nullable": true,
+            "type": {
+              "kind": "utf8"
+            }
+          },
+          {
+            "name": "real_time_discovery",
+            "nullable": true,
+            "type": {
+              "kind": "bool"
             }
           }
         ]
@@ -5692,7 +5409,7 @@
             "nullable": true,
             "type": {
               "key": {
-                "kind": "uint32"
+                "kind": "int32"
               },
               "kind": "dictionary",
               "value": {
@@ -5744,7 +5461,13 @@
             "name": "shunt_id",
             "nullable": false,
             "type": {
-              "kind": "int32"
+              "key": {
+                "kind": "int32"
+              },
+              "kind": "dictionary",
+              "value": {
+                "kind": "utf8"
+              }
             }
           },
           {
@@ -5773,71 +5496,6 @@
             "nullable": false,
             "type": {
               "kind": "int32"
-            }
-          }
-        ]
-      },
-      {
-        "fields": [
-          {
-            "name": "bank_id",
-            "nullable": true,
-            "type": {
-              "kind": "int32"
-            }
-          },
-          {
-            "name": "bus_id",
-            "nullable": true,
-            "type": {
-              "kind": "int32"
-            }
-          },
-          {
-            "name": "status",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
-            }
-          },
-          {
-            "name": "v_low",
-            "nullable": true,
-            "type": {
-              "kind": "float64"
-            }
-          },
-          {
-            "name": "v_high",
-            "nullable": true,
-            "type": {
-              "kind": "float64"
-            }
-          },
-          {
-            "name": "b_steps",
-            "nullable": true,
-            "type": {
-              "item": {
-                "kind": "float64"
-              },
-              "item_name": "item",
-              "item_nullable": true,
-              "kind": "list"
-            }
-          },
-          {
-            "name": "current_step",
-            "nullable": true,
-            "type": {
-              "kind": "int32"
-            }
-          },
-          {
-            "name": "name",
-            "nullable": true,
-            "type": {
-              "kind": "utf8"
             }
           }
         ]
@@ -5902,7 +5560,7 @@
           },
           {
             "name": "shunt_id",
-            "nullable": true,
+            "nullable": false,
             "type": {
               "key": {
                 "kind": "int32"
@@ -5955,7 +5613,7 @@
           },
           {
             "name": "shunt_id",
-            "nullable": true,
+            "nullable": false,
             "type": {
               "key": {
                 "kind": "int32"
@@ -6132,38 +5790,11 @@
                     }
                   }
                 ],
-                "kind": "struct"
+                "name": "entries",
+                "nullable": false
               },
-              "entry_name": "entries",
-              "entry_nullable": false,
               "keys_sorted": false,
               "kind": "map"
-            }
-          },
-          {
-            "name": "change_source",
-            "nullable": true,
-            "type": {
-              "key": {
-                "kind": "int32"
-              },
-              "kind": "dictionary",
-              "value": {
-                "kind": "utf8"
-              }
-            }
-          },
-          {
-            "name": "applied_phase",
-            "nullable": true,
-            "type": {
-              "key": {
-                "kind": "int32"
-              },
-              "kind": "dictionary",
-              "value": {
-                "kind": "utf8"
-              }
             }
           }
         ]
@@ -6322,7 +5953,7 @@
             "nullable": true,
             "type": {
               "key": {
-                "kind": "uint32"
+                "kind": "int32"
               },
               "kind": "dictionary",
               "value": {
@@ -6349,34 +5980,6 @@
             "nullable": true,
             "type": {
               "kind": "utf8"
-            }
-          },
-          {
-            "name": "is_secured",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
-            }
-          },
-          {
-            "name": "is_bes",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
-            }
-          },
-          {
-            "name": "is_bps",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
-            }
-          },
-          {
-            "name": "is_bptf",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
             }
           },
           {
@@ -6604,7 +6207,7 @@
             "nullable": true,
             "type": {
               "key": {
-                "kind": "uint32"
+                "kind": "int32"
               },
               "kind": "dictionary",
               "value": {
@@ -6638,34 +6241,6 @@
             "nullable": true,
             "type": {
               "kind": "utf8"
-            }
-          },
-          {
-            "name": "is_secured",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
-            }
-          },
-          {
-            "name": "is_bes",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
-            }
-          },
-          {
-            "name": "is_bps",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
-            }
-          },
-          {
-            "name": "is_bptf",
-            "nullable": true,
-            "type": {
-              "kind": "bool"
             }
           },
           {
@@ -6764,11 +6339,5 @@
     "topology_only",
     "solved_ready",
     "converter_export"
-  ],
-  "known_envelope_presets": [
-    "nerc_prc_029_2026",
-    "pjm_att_d2_2026",
-    "ercot_nogrr_282_2026",
-    "wecc_llb_2026"
   ]
 }

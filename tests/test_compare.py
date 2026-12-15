@@ -1,7 +1,10 @@
+import math
 from pathlib import Path
 
+import pyarrow as pa
+
 from rpf_validator import compare, validate
-from tests.helpers import rewrite, swap_bus_name_and_type
+from tests.helpers import replace_table_field, rewrite, swap_bus_name_and_type
 
 ROOT = Path(__file__).resolve().parents[1]
 GOLDENS = ROOT / "goldens"
@@ -31,3 +34,17 @@ def test_row_count_mismatch(tmp_path):
     report = compare(dest, GOLDENS / "planning_tiny.rpf")
     assert not report.ok
     assert any("buses" in item and "rows" in item for item in report.mismatches)
+
+
+def test_nan_values_match_themselves(tmp_path):
+    def inject_nan(schema, batch):
+        table_index = schema.get_field_index("buses")
+        struct = batch.column(table_index)
+        values = struct.field(struct.type.get_field_index("v_mag_set")).to_pylist()
+        values[0] = math.nan
+        return replace_table_field(schema, batch, "buses", "v_mag_set", pa.array(values, type=pa.float64()))
+
+    dest = tmp_path / "nan.rpf"
+    rewrite(GOLDENS / "planning_tiny.rpf", dest, inject_nan)
+    report = compare(dest, dest)
+    assert report.ok, report.to_text()

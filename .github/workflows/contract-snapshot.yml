@@ -11,5 +11,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: Reject a hand-edited contract snapshot
         run: |
-          sha256sum -c src/rpf_validator/contract_v0145.sha256
-          sha256sum -c src/rpf_validator/contract_v0146.sha256
+          for file in src/rpf_validator/contracts/*.sha256; do
+            sha256sum -c "$file"
+          done

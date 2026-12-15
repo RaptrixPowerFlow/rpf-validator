@@ -2,15 +2,42 @@
 
 from __future__ import annotations
 
+import math
+from typing import Any
+
 from rpf_validator.arrowutil import column_python
 from rpf_validator.reader import LoadedFile, LogicalTable
 from rpf_validator.report import ComparisonReport
 
 
-def _values_by_name(table: LogicalTable) -> dict[str, list[object]]:
+def _values_equal(left: Any, right: Any) -> bool:
+    """Deep equality that treats NaN == NaN so identical files with NaN match."""
+
+    if left is right:
+        return True
+    if isinstance(left, float) and isinstance(right, float):
+        if math.isnan(left) and math.isnan(right):
+            return True
+        return left == right
+    if isinstance(left, list) and isinstance(right, list):
+        return len(left) == len(right) and all(
+            _values_equal(a, b) for a, b in zip(left, right, strict=True)
+        )
+    if isinstance(left, tuple) and isinstance(right, tuple):
+        return len(left) == len(right) and all(
+            _values_equal(a, b) for a, b in zip(left, right, strict=True)
+        )
+    if isinstance(left, dict) and isinstance(right, dict):
+        if left.keys() != right.keys():
+            return False
+        return all(_values_equal(left[k], right[k]) for k in left)
+    return bool(left == right)
+
+
+def _values_by_name(table: LogicalTable) -> dict[str, list[Any]]:
     if table.array is None:
         return {}
-    values: dict[str, list[object]] = {}
+    values: dict[str, list[Any]] = {}
     for index, field in enumerate(table.array.type):
         values[field.name] = column_python(table.array.field(index))
     return values
@@ -62,6 +89,6 @@ def compare_loaded(left: LoadedFile, right: LoadedFile) -> ComparisonReport:
                 f"extra {sorted(left_columns - right_columns)}"
             )
         for column in sorted(left_columns & right_columns):
-            if left_values[column] != right_values[column]:
+            if not _values_equal(left_values[column], right_values[column]):
                 report.mismatches.append(f"table {name} column {column} values differ")
     return report

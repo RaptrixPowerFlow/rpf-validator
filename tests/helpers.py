@@ -216,7 +216,7 @@ def converter_export_mode(schema, batch):
 
 
 def unprefixed_version(schema, batch):
-    return _with_metadata(schema, {"raptrix.version": "0.14.5", "rpf_version": "0.14.5"}), batch
+    return _with_metadata(schema, {"raptrix.version": "0.14.7", "rpf_version": "0.14.7"}), batch
 
 
 def swap_bus_name_and_type(schema, batch):
